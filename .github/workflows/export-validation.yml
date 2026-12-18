@@ -1,0 +1,20 @@
+name: Export regression validation
+on:
+  push:
+    branches: [validation/markdown-export-fences]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - run: uv sync --locked --extra dev --python ${{ matrix.python }}
+      - run: uv run --no-sync pyflakes src tests .github/scripts
+      - run: uv run --no-sync pytest -q tests/test_markdown_export_fences.py tests/test_interrupted_markdown_export.py tests/test_session_history.py tests/test_server.py
